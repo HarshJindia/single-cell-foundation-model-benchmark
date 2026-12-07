@@ -2,7 +2,7 @@
 
 A donor-held-out comparison of classical dimensionality reduction, probabilistic representation learning and pretrained single-cell representations for cell-type annotation.
 
-**Status:** Work in progress. The PCA and scVI baselines were completed on December 5, 2026.
+**Status:** Work in progress. PCA and scVI benchmarks are complete.
 
 ## Dataset and evaluation
 
@@ -13,7 +13,7 @@ Public [Krasnow Lab Human Lung Cell Atlas, 10X](https://cellxgene.cziscience.com
 - Three leave-one-donor-out folds. Feature selection for the classical baselines uses training donors only.
 - PCA and scVI both use 2,000 features and 50-dimensional representations. A standardized, class-weighted logistic regression classifier is fitted separately for each fold.
 
-## Initial results — December 5, 2026
+## Initial benchmark results
 
 | Method | Mean accuracy | Balanced accuracy | Macro F1 | Weighted F1 |
 | --- | ---: | ---: | ---: | ---: |
