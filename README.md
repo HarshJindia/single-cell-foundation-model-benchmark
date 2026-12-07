@@ -1,8 +1,8 @@
-# Single-cell foundation model benchmark
+# Single cell foundation model benchmark
 
 ![CI](https://github.com/HarshJindia/single-cell-foundation-model-benchmark/actions/workflows/ci.yml/badge.svg)
 
-A donor-held-out benchmark of classical and pretrained representations for descriptive cell-type annotation on a public healthy human lung atlas. Five methods were compared in eight configurations using the same 62,160 cells and three donor splits.
+I wanted to see how pretrained single cell models compare with PCA and scVI for cell type annotation. I used a public healthy human lung atlas with the same 62,160 cells and three donor splits for all five methods, tested across eight configurations.
 
 ## Project overview
 
@@ -15,7 +15,7 @@ A donor-held-out benchmark of classical and pretrained representations for descr
 
 The [Krasnow Lab Human Lung Cell Atlas, 10X](https://cellxgene.cziscience.com/collections/5d445965-6f1a-4b68-ba3a-b8f765155d3a) contains 65,662 cells, 24,769 genes and three donors. The benchmark retained 62,160 cells representing 28 author-annotated cell types shared across donors (at least 20 cells per donor per type).
 
-Three leave-one-donor-out folds use two donors to fit the downstream classifier and the remaining donor for evaluation. Both local representations use 2,000 genes selected from training donors only and 50 latent dimensions. Hosted scGPT, fine-tuned Geneformer and UCE embeddings from CELLxGENE Census release `2023-12-15` were matched uniquely across the 24,760 shared genes and donor identifiers. All 62,160 cells had finite embeddings for all three methods.
+In each fold, two donors train the classifier and the third donor is used for testing. PCA and scVI both use 2,000 genes selected from the training donors and a 50 dimensional representation. Hosted scGPT, fine-tuned Geneformer and UCE embeddings from CELLxGENE Census release `2023-12-15` were matched uniquely across the 24,760 shared genes and donor identifiers. All 62,160 cells had finite embeddings for all three methods.
 
 ## Results
 
@@ -32,9 +32,9 @@ Unweighted mean over the three held-out donors.
 | UCE | 50 | 86.49% | 85.77% | 82.47% | 87.04% |
 | Geneformer | 50 | 84.83% | 84.50% | 80.45% | 85.09% |
 
-The reduced scGPT representation achieved the highest mean accuracy, balanced accuracy and macro F1. PCA was close: the difference in mean accuracy was 0.45 percentage points. Reducing scGPT from 512 to 50 dimensions lowered downstream classification runtime from 164.64 to 12.63 seconds per fold, approximately 13-fold. Dimensionality reduction is fitted only on the training donors.
+scGPT at 50 dimensions performed best on mean accuracy, balanced accuracy and macro F1, although PCA was only 0.45 percentage points behind on accuracy. Reducing scGPT from 512 to 50 dimensions also reduced downstream runtime from 164.64 to 12.63 seconds per fold (about 13 times). PCA reduction was fitted on the training donors only.
 
-These are descriptive comparisons, not proof that any method is generally superior. The three hosted embedding models were not trained or executed from checkpoints in this project. Their published representations are evaluated using a standardized class-weighted logistic regression classifier.
+I used the published scGPT, Geneformer and UCE embeddings rather than training the models from their checkpoints. Each representation was evaluated using the same standardized logistic regression classifier with class weights. The differences are small and based on three donors.
 
 ## Interactive dashboard
 
@@ -57,12 +57,11 @@ python -m unittest discover -s tests -v
 
 Automated checks verify the aggregate dataset, split consistency, metrics, script syntax, and dashboard views. They do not retrain the scientific models.
 
-## Limitations
+## Things to consider
 
-- This is one public study with three normal-status donors and a closed set of shared cell labels. Rare types absent from any donor were excluded. This is not a clinical assessment.
-- Holding out a donor for downstream classification does not establish independence from the hosted model's original pretraining or fine-tuning corpus. The Census Geneformer representation is described as fine-tuned, not Geneformer V2.
-- Nine genes were unavailable in the historical Census release. Matching used 24,760 shared genes, not a full-transcriptome identity check.
-- PCA and scVI learn representations locally. Hosted-model timings omit pretraining and retrieval costs, so they must not be interpreted as end-to-end comparisons.
+The study has three normal status donors, and the benchmark includes only cell types represented in all three. I could not confirm whether the hosted models had seen these donors in their original training data. The hosted Geneformer version is the fine tuned Census representation, not V2.
+
+Nine genes were missing from the Census release, so matching used the 24,760 genes shared between the two versions. The hosted runtime excludes pretraining and retrieval, whereas PCA and scVI learn their representations locally. Those timings are therefore not an end to end comparison.
 
 ## References
 
